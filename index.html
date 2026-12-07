@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jorge Argaez Lopez</title>
+<link rel="stylesheet" href="vendor/bootstrap.min.css">
+<style>
+  body { background: #fff; color: #202124; font-family: Arial, Helvetica, sans-serif; }
+  h1 { font-size: 22px; letter-spacing: 0; }
+  .name-pick {
+    width: auto;
+    max-width: 100%;
+    border: 0;
+    font-size: 22px;
+    color: #202124;
+    background-color: transparent;
+    padding-left: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .name-pick:focus { border-color: transparent; box-shadow: none; }
+  .biserie-label { color: #5f6368; font-size: 12px; font-weight: 500; padding: 14px 0 0; }
+  .day-nav { position: sticky; top: 0; z-index: 20; background: #fff; }
+  .day-nav .nav-link {
+    color: #5f6368;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    border-radius: 0;
+    padding: 12px 16px;
+    font-size: 14px;
+  }
+  .day-nav .nav-link:hover { color: #202124; border-bottom-color: #dadce0; }
+  .day-nav .nav-link.active {
+    color: #1a73e8 !important;
+    background: transparent !important;
+    border-bottom-color: #1a73e8 !important;
+  }
+  .accordion-item { border: 0 !important; border-bottom: 1px solid #e8eaed !important; background: #fff; }
+  .accordion-button {
+    color: #202124;
+    background: #fff;
+    box-shadow: none !important;
+    gap: 12px;
+    padding: 16px 4px;
+    transition: background-color .18s ease;
+  }
+  .accordion-button:hover { background: #f8f9fa; }
+  .accordion-button:not(.collapsed) { color: #202124; background: #fafafa; }
+  .accordion-button:focus { box-shadow: none; }
+  .accordion-button::after { margin-left: 12px; }
+  .exercise-body { padding-top: 36px; }
+  .ex-name { display: block; font-size: 15px; font-weight: 500; line-height: 1.3; }
+  .rx { color: #5f6368; font-size: 13px; font-weight: 400; }
+  .last-kg { color: #202124; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .accordion-item.is-done .accordion-button,
+  .accordion-item.is-done .accordion-button:not(.collapsed) {
+    background: #f3faf4 !important;
+    box-shadow: inset 3px 0 0 #81c995 !important;
+  }
+  .accordion-item.is-done .accordion-button:hover { background: #e7f5ea !important; }
+  .hist { margin-top: 8px; }
+  .hist th {
+    font-size: 12px;
+    font-weight: 500;
+    color: #5f6368;
+    border-bottom: 1px solid #e8eaed;
+    background: transparent;
+  }
+  .hist td { border-bottom: 1px solid #f1f3f4; font-variant-numeric: tabular-nums; vertical-align: middle; }
+  .badge-hecho {
+    background: #e6f4ea;
+    color: #137333;
+    font-weight: 500;
+    border-radius: 999px;
+    padding: 4px 8px;
+  }
+  .day-letter, .check-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    place-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .day-letter { display: inline-grid; background: #e8f0fe; color: #1a73e8; }
+  .check-dot { background: #e6f4ea; color: #137333; }
+  .day-short, .h-short, .hecho-short { display: none; }
+  .head-reset, .head-copy { padding-left: 0; padding-right: 0; }
+  @media (max-width: 576px) {
+    .day-long, .h-long, .hecho-long { display: none; }
+    .day-short { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .h-short, .hecho-short { display: inline; }
+    .hecho-short.check-dot { display: inline-grid; }
+    .hist th, .hist td { padding: 8px 4px; font-size: 13px; }
+    .hist { table-layout: fixed; width: 100%; }
+    .hist th:first-child, .hist td:first-child { width: 34%; }
+    .hist th:last-child, .hist td:last-child { width: 18%; }
+    header .container { flex-direction: column; align-items: flex-start !important; gap: 10px; }
+    .name-pick { font-size: 20px; }
+    .head-actions { width: 100%; }
+    .head-reset, .head-copy {
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 14px;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .head-reset { background: #1a73e8; color: #fff !important; }
+    .head-copy { border: 1px solid #dadce0; color: #202124 !important; }
+  }
+  .media-slot, .media-view img, .media-view video {
+    width: 100%;
+    height: 180px;
+    object-fit: contain;
+    background: #f8f9fa;
+    border: 1px solid #e8eaed;
+    border-radius: 8px;
+  }
+  .media-slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #1a73e8;
+    cursor: pointer;
+    border-style: dashed;
+  }
+  .media-tabs { display: none; }
+  .media-tab {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: #5f6368;
+    padding: 8px 4px 10px;
+    font-size: 14px;
+  }
+  .media-tab.active { color: #1a73e8; border-bottom-color: #1a73e8; }
+  @media (max-width: 767.98px) {
+    .media-tabs {
+      display: flex;
+      border-bottom: 1px solid #e8eaed;
+      margin-bottom: 12px;
+    }
+    .media-pane { display: none; }
+    .media-pane.active { display: block; }
+  }
+  .form-control { border-color: #dadce0; border-radius: 8px; }
+  .form-control:focus, .form-check-input:focus, .unit-pick:focus {
+    border-color: #1a73e8;
+    box-shadow: 0 0 0 1px #1a73e8;
+  }
+  .input-group > .unit-pick {
+    flex: 0 0 4.6rem;
+    width: 4.6rem;
+    max-width: 4.6rem;
+    padding-left: 8px;
+    color: #202124;
+    cursor: pointer;
+    border-color: #dadce0;
+  }
+  .form-check-input:checked { background-color: #1a73e8; border-color: #1a73e8; }
+  .linkish { color: #1a73e8; background: none; border: 0; padding: 0; font-size: 13px; }
+  .linkish:hover { text-decoration: underline; }
+  .pick { width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #e8eaed; padding: 12px 8px; transition: background-color .18s ease; }
+  .pick.is-done { background: #f3faf4; box-shadow: inset 3px 0 0 #81c995; }
+  .pick.is-done:hover { background: #e7f5ea; }
+  .pick[aria-current="true"] .name { color: #1a73e8; }
+  .chart-note { color: #5f6368; font-size: 13px; margin: 12px 0 4px; }
+  .day-chart-title { color: #5f6368; font-size: 13px; font-weight: 500; margin: 18px 0 0; }
+  .one-chart { overflow-x: auto; margin: 8px 0 20px; }
+  .one-chart table { border-collapse: separate; border-spacing: 0; }
+  .one-chart .ex-col, .one-chart .day-label {
+    position: sticky; left: 0; background: #fff; z-index: 1;
+    text-align: left; box-shadow: 8px 0 8px -8px rgba(32, 33, 36, .18);
+  }
+  .one-chart .ex-col {
+    font-size: 13px; font-weight: 500; min-width: 132px; max-width: 168px;
+    padding: 8px 10px 8px 0; border-bottom: 1px solid #f1f3f4; white-space: normal;
+  }
+  .one-chart td { border-bottom: 1px solid #f1f3f4; padding: 6px 2px; text-align: center; vertical-align: middle; }
+  .one-chart .day-label {
+    color: #5f6368; font-size: 12px; font-weight: 500; padding: 16px 0 4px; border-bottom: 0;
+  }
+  .w-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 44px; }
+  .w-num { font-size: 11px; font-weight: 600; color: #202124; font-variant-numeric: tabular-nums; }
+  .w-dot { width: 8px; height: 8px; border-radius: 50%; background: #1a73e8; }
+  .w-date { font-size: 10px; color: #5f6368; }
+  .spark-scroll { overflow-x: auto; }
+  .spark-plot { position: relative; height: 120px; margin: 8px 0 22px; }
+  @media (max-width: 767.98px) {
+    .spark-plot { min-width: 680px; }
+  }
+  .spark-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .spark-plot path { vector-effect: non-scaling-stroke; }
+  .spark-dot, .spark-val, .spark-day { position: absolute; }
+  .spark-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #1a73e8; }
+  .spark-val, .spark-day { font-size: 12px; white-space: nowrap; transform: translateX(-50%); }
+  .spark-val { color: #202124; translate: 0 -1.15rem; }
+  .spark-day { top: 100%; margin-top: 10px; color: #5f6368; }
+  .spark-val.is-start, .spark-day.is-start { transform: none; }
+  .spark-val.is-end, .spark-day.is-end { transform: translateX(-100%); }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: #202124; color: #fff; border-radius: 8px; padding: 10px 16px;
+    opacity: 0; pointer-events: none; z-index: 1080;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header class="border-bottom">
+  <div class="container d-flex align-items-center justify-content-between py-3">
+    <h1 class="mb-0 fw-normal">
+      <select id="person-pick" class="form-select name-pick" aria-label="Persona">
+        <option value="jorge">Jorge Argaez Lopez</option>
+        <option value="nayeli">Nayeli Cocom</option>
+      </select>
+    </h1>
+    <div class="d-flex align-items-center gap-2 head-actions">
+      <button type="button" class="btn btn-link text-decoration-none head-reset" id="btn-reset">Reiniciar día</button>
+      <button type="button" class="btn btn-link text-decoration-none head-copy" data-bs-toggle="modal" data-bs-target="#backupModal">Copia</button>
+    </div>
+  </div>
+</header>
+<div class="day-nav border-bottom">
+  <div class="container">
+    <ul class="nav" id="nav"></ul>
+  </div>
+</div>
+<main class="container py-2" id="view"></main>
+<p class="container text-secondary small pb-4">Demostraciones en GIF: ExerciseDB de AscendAPI.</p>
+
+<div class="modal fade" id="backupModal" tabindex="-1" aria-labelledby="backupTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h6" id="backupTitle">Copia</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary mb-3">Descarga un archivo con tus pesos, GIF y fotos para no perderlos, o vuelve a cargarlo en este navegador.</p>
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-primary" id="btn-export">Descargar</button>
+          <label class="btn btn-outline-secondary mb-0">Cargar
+            <input id="file-import" type="file" accept="application/json" hidden>
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="entryModal" tabindex="-1" aria-labelledby="entryTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h6" id="entryTitle">Registro</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary small mb-3" id="entryWhen"></p>
+        <label class="form-label text-secondary small mb-1" for="entry-kg">Peso</label>
+        <div class="input-group mb-3">
+          <input class="form-control" id="entry-kg" inputmode="decimal" autocomplete="off">
+          <span class="input-group-text" id="entry-unit">kg</span>
+        </div>
+        <label class="form-label text-secondary small mb-1" for="entry-reps">Repeticiones</label>
+        <input class="form-control mb-3" id="entry-reps" inputmode="numeric" autocomplete="off">
+        <div class="form-check mb-0">
+          <input class="form-check-input" type="checkbox" id="entry-done">
+          <label class="form-check-label" for="entry-done">Hecho</label>
+        </div>
+      </div>
+      <div class="modal-footer justify-content-between">
+        <button type="button" class="btn btn-outline-danger" id="entry-delete">Eliminar</button>
+        <button type="button" class="btn btn-primary" id="entry-save">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+<p id="toast" role="status"></p>
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script>
+const ROUTINE = [
+  {
+    id: "d1",
+    label: "Día 1",
+    items: [
+      { id: "d1-jalon-abierto", name: "Jalón abierto con polea", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-jalon-abierto.gif" },
+      { id: "d1-press-pecho", name: "Press de pecho en máquina negra", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d1-press-pecho.gif" },
+      { id: "d1-prensa", name: "Prensa sentado", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-prensa.gif" },
+      { id: "d1-remo", name: "Remo cerrado en máquina", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d1-remo.gif" },
+      { id: "d1-elev-manc", name: "Elevación lateral con mancuerna", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/d1-elev-manc.gif" },
+      { id: "d1-curl-maq", name: "Curl de bíceps sentado en máquina", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d1-curl-maq.gif" },
+      { id: "d1-copa", name: "Copa a dos manos", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-copa.gif" }
+    ]
+  },
+  {
+    id: "d2",
+    label: "Día 2",
+    items: [
+      { id: "d2-cristo", name: "Cristo en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-cristo.gif" },
+      { id: "d2-sentadilla", name: "Sentadilla perfecta", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d2-sentadilla.gif" },
+      { id: "d2-jalon-neutro", name: "Jalón neutro en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-jalon-neutro.gif" },
+      { id: "d2-remo", name: "Remo cerrado en máquina", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d2-remo.gif" },
+      { id: "d2-jalon-tri", name: "Jalón de triángulo para tríceps", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/d2-jalon-tri.gif" },
+      { id: "d2-predicador", name: "Predicador en máquina", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d2-predicador.gif" },
+      { id: "d2-elev-roja", name: "Elevación lateral en máquina roja", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-elev-roja.gif" }
+    ]
+  },
+  {
+    id: "d3",
+    label: "Día 3",
+    items: [
+      { id: "d3-sentadilla-inc", name: "Sentadilla inclinada", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-sentadilla-inc.gif" },
+      { id: "d3-remo-polea", name: "Remo cerrado con polea", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d3-remo-polea.gif" },
+      { id: "d3-press-inc", name: "Press de pecho inclinado en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-press-inc.gif" },
+      { id: "d3-legcurl", name: "Leg curl a una pierna", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d3-legcurl.gif" },
+      { id: "d3-curl-manc", name: "Curl de bíceps con mancuerna", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d3-curl-manc.gif" },
+      { id: "d3-militar", name: "Press militar en máquina", sets: 3, reps: "6–10", rir: 2, gif: "media/gifs/d3-militar.gif" },
+      { id: "d3-jalon-barra", name: "Jalón de barra para tríceps", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-jalon-barra.gif" }
+    ]
+  }
+];
+
+const NAYELI = [
+  {
+    id: "d1",
+    label: "Día 1",
+    pairs: [
+      [
+        { id: "n1-prensa", name: "Prensa sentada", sets: 2, reps: "12–16", rir: 2, gif: "media/gifs/n1-prensa.gif" },
+        { id: "n1-hip", name: "Hip thrust", sets: 2, reps: "8–12", rir: 0, gif: "media/gifs/n1-hip.gif" }
+      ],
+      [
+        { id: "n1-jalon-roja", name: "Jalón en máquina inclinada roja", sets: 3, reps: "6–10", rir: 2, gif: "media/gifs/n1-jalon-roja.gif" },
+        { id: "n1-elev-negra", name: "Elevación lateral en máquina negra", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/n1-elev-negra.gif" }
+      ],
+      [
+        { id: "n1-bayesian", name: "Curl bayesian con mancuerna", sets: 2, reps: "8–12", rir: 2, gif: "media/gifs/n1-bayesian.gif" },
+        { id: "n1-cuerda", name: "Jalón de cuerda para tríceps", sets: 2, reps: "10–14", rir: 2, gif: "media/gifs/n1-cuerda.gif" }
+      ]
+    ]
+  },
+  {
+    id: "d2",
+    label: "Día 2",
+    pairs: [
+      [
+        { id: "n2-abductores", name: "Máquina de abductores", sets: 2, reps: "12–16", rir: 2, gif: "media/gifs/n2-abductores.gif" },
+        { id: "n2-extension", name: "Leg extension", sets: 2, reps: "8–12", rir: 0, gif: "media/gifs/n2-extension.gif" }
+      ],
+      [
+        { id: "n2-remo", name: "Remo neutro con polea", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/n2-remo.gif" },
+        { id: "n2-militar", name: "Press militar en máquina", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/n2-militar.gif" }
+      ],
+      [
+        { id: "n2-curl-polea", name: "Curl con polea baja", sets: 2, reps: "10–14", rir: 2, gif: "media/gifs/n2-curl-polea.gif" },
+        { id: "n2-triceps", name: "Máquina de tríceps", sets: 2, reps: "8–12", rir: 2, gif: "media/gifs/n2-triceps.gif" }
+      ]
+    ]
+  },
+  {
+    id: "d3",
+    label: "Día 3",
+    pairs: [
+      [
+        { id: "n3-sentadilla", name: "Sentadilla inclinada", sets: 2, reps: "12–16", rir: 2, gif: "media/gifs/n3-sentadilla.gif" },
+        { id: "n3-legcurl", name: "Leg curl sentada", sets: 2, reps: "8–12", rir: 0, gif: "media/gifs/n3-legcurl.gif" }
+      ],
+      [
+        { id: "n3-jalon", name: "Jalón neutro en máquina", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/n3-jalon.gif" },
+        { id: "n3-elev", name: "Elevación lateral con mancuerna", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/n3-elev.gif" }
+      ],
+      [
+        { id: "n3-curl", name: "Curl en máquina sentada", sets: 2, reps: "8–12", rir: 2, gif: "media/gifs/n3-curl.gif" },
+        { id: "n3-copa", name: "Copa a dos manos", sets: 2, reps: "10–14", rir: 2, gif: "media/gifs/n3-copa.gif" }
+      ]
+    ]
+  },
+  {
+    id: "d4",
+    label: "Día 4",
+    pairs: [
+      [
+        { id: "n4-cadera", name: "Extensión de cadera", sets: 2, reps: "12–16", rir: 2, gif: "media/gifs/n4-cadera.gif" },
+        { id: "n4-prensa", name: "Prensa sentada a una pierna", sets: 2, reps: "8–12", rir: 0, gif: "media/gifs/n4-prensa.gif" }
+      ],
+      [
+        { id: "n4-remo", name: "Remo cerrado en máquina", sets: 3, reps: "6–10", rir: 2, gif: "media/gifs/n4-remo.gif" },
+        { id: "n4-hombro", name: "Press de hombro con mancuerna", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/n4-hombro.gif" }
+      ],
+      [
+        { id: "n4-curl", name: "Curl con mancuerna", sets: 2, reps: "10–14", rir: 2, gif: "media/gifs/n4-curl.gif" },
+        { id: "n4-tri", name: "Jalón de triángulo para tríceps", sets: 2, reps: "8–12", rir: 2, gif: "media/gifs/n4-tri.gif" }
+      ]
+    ]
+  }
+];
+
+let db;
+let entries = [];
+let mediaUrls = {};
+let person = readPerson();
+let current = "d1";
+let openId = null;
+let weightUnit = readUnit();
+const mediaPane = {};
+let progressFilter = "all";
+let selectedId = null;
+let toastTimer = 0;
+let rendering = false;
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function todayISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function nowTime() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+}
+
+function parseISODate(iso) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function fmtKg(n) {
+  const r = Math.round(Number(n) * 100) / 100;
+  const text = Number.isInteger(r) ? String(r) : r.toFixed(2).replace(/0$/, "");
+  return text.replace(".", ",");
+}
+
+const LB_PER_KG = 2.2046226218;
+
+function readUnit() {
+  try {
+    return localStorage.getItem("rutina-unit") === "lb" ? "lb" : "kg";
+  } catch {
+    return "kg";
+  }
+}
+
+function writeUnit(unit) {
+  try { localStorage.setItem("rutina-unit", unit); } catch { /* el navegador puede bloquear el almacenamiento */ }
+}
+
+function displayNumber(kg) {
+  const n = weightUnit === "lb" ? Math.round(Number(kg) * LB_PER_KG * 10) / 10 : Math.round(Number(kg) * 100) / 100;
+  const text = Number.isInteger(n) ? String(n) : (weightUnit === "lb" ? n.toFixed(1) : n.toFixed(2).replace(/0$/, ""));
+  return text.replace(".", ",");
+}
+
+function fmtWeight(kg) {
+  return `${displayNumber(kg)} ${weightUnit === "lb" ? "lb" : "kg"}`;
+}
+
+function sameAsShown(kg, raw) {
+  const shown = displayNumber(kg).trim();
+  const typed = String(raw ?? "").trim().replace(".", ",");
+  return shown === typed;
+}
+
+function readPerson() {
+  try {
+    return localStorage.getItem("rutina-person") === "nayeli" ? "nayeli" : "jorge";
+  } catch {
+    return "jorge";
+  }
+}
+
+function activeRoutine() {
+  return person === "nayeli" ? NAYELI : ROUTINE;
+}
+
+function dayItems(day) {
+  return day.pairs ? day.pairs.flat() : day.items;
+}
+
+function allExercises() {
+  const list = [];
+  for (const day of activeRoutine()) {
+    for (const item of dayItems(day)) list.push({ ...item, dayId: day.id, dayLabel: day.label });
+  }
+  return list;
+}
+
+function exerciseById(id) {
+  return allExercises().find((ex) => ex.id === id) || null;
+}
+
+function logsOf(id) {
+  return entries
+    .filter((e) => e.exerciseId === id && (e.kg != null || e.reps != null))
+    .sort((a, b) => a.date.localeCompare(b.date) || String(a.time || "").localeCompare(String(b.time || "")));
+}
+
+function round2(n) {
+  return Math.round(n * 100) / 100;
+}
+
+function rxText(item) {
+  return `${item.sets} series · ${item.reps} reps · RIR ${item.rir}`;
+}
+
+function openDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open("rutina-jorge", 1);
+    req.onupgradeneeded = () => {
+      const database = req.result;
+      if (!database.objectStoreNames.contains("entries")) database.createObjectStore("entries", { keyPath: "id" });
+      if (!database.objectStoreNames.contains("media")) database.createObjectStore("media", { keyPath: "exerciseId" });
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function txDone(tx) {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error || new Error("abort"));
+  });
+}
+
+function reqp(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function getAll(storeName) {
+  const tx = db.transaction(storeName, "readonly");
+  return (await reqp(tx.objectStore(storeName).getAll())) || [];
+}
+
+async function getOne(storeName, key) {
+  const tx = db.transaction(storeName, "readonly");
+  return reqp(tx.objectStore(storeName).get(key));
+}
+
+async function put(storeName, value) {
+  const tx = db.transaction(storeName, "readwrite");
+  tx.objectStore(storeName).put(value);
+  await txDone(tx);
+}
+
+async function del(storeName, key) {
+  const tx = db.transaction(storeName, "readwrite");
+  tx.objectStore(storeName).delete(key);
+  await txDone(tx);
+}
+
+async function reloadEntries() {
+  entries = await getAll("entries");
+}
+
+function rememberMedia(rec) {
+  const prev = mediaUrls[rec.exerciseId] || {};
+  if (prev.gif) URL.revokeObjectURL(prev.gif);
+  if (prev.photo) URL.revokeObjectURL(prev.photo);
+  mediaUrls[rec.exerciseId] = {
+    gif: rec.gif ? URL.createObjectURL(rec.gif) : "",
+    gifType: rec.gif?.type || "",
+    photo: rec.photo ? URL.createObjectURL(rec.photo) : "",
+    photoType: rec.photo?.type || ""
+  };
+}
+
+async function loadMediaUrls() {
+  for (const rec of await getAll("media")) rememberMedia(rec);
+}
+
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+}
+
+function fmtDay(iso) {
+  return new Intl.DateTimeFormat("es-MX", { weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(parseISODate(iso));
+}
+
+function fmtDayShort(iso) {
+  const date = parseISODate(iso);
+  return `${date.getDate()}/${date.getMonth() + 1}/${String(date.getFullYear()).slice(-2)}`;
+}
+
+function weekdayLetter(iso) {
+  return ["D", "L", "M", "X", "J", "V", "S"][parseISODate(iso).getDay()];
+}
+
+function historyTable(sorted) {
+  if (!sorted.length) return "";
+  const rows = [...sorted].reverse().map((entry) => `<tr>
+    <td>
+      <span class="day-long">${esc(fmtDay(entry.date))}</span>
+      <span class="day-short" aria-label="${esc(fmtDay(entry.date))}"><span class="day-letter">${weekdayLetter(entry.date)}</span>${esc(fmtDayShort(entry.date))}</span>
+    </td>
+    <td>${entry.kg != null ? esc(fmtWeight(entry.kg)) : "—"}</td>
+    <td>${entry.reps != null ? esc(entry.reps) : "—"}</td>
+    <td>${entry.done ? `<span class="hecho-long"><span class="badge badge-hecho">Hecho</span></span><span class="hecho-short check-dot" aria-label="Hecho">✓</span>` : `<span class="hecho-long">—</span><span class="hecho-short">—</span>`}</td>
+    <td><button type="button" class="linkish edit-link" data-action="edit-entry" data-id="${esc(entry.id)}"><span class="h-long">Editar</span><span class="h-short">✎</span></button></td>
+  </tr>`).join("");
+  return `<div class="table-responsive">
+    <table class="table table-sm hist mb-0">
+      <thead><tr>
+        <th>Día</th>
+        <th>Peso</th>
+        <th><span class="h-long">Repeticiones</span><span class="h-short">Rep</span></th>
+        <th><span class="h-long">Hecho</span><span class="h-short">✓</span></th>
+        <th><span class="visually-hidden">Editar</span></th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  </div>`;
+}
+
+function mediaBlock(exerciseId, kind, label, fallback) {
+  const media = mediaUrls[exerciseId] || {};
+  const custom = media[kind];
+  const url = custom || fallback || "";
+  const type = media[kind === "gif" ? "gifType" : "photoType"] || "";
+  const accept = kind === "gif" ? "image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm" : "image/png,image/jpeg,image/webp";
+  if (!url) {
+    return `<label class="media-slot">
+      <input type="file" accept="${accept}" data-upload="${kind}" data-id="${esc(exerciseId)}" hidden>
+      ${esc(label)}
+    </label>`;
+  }
+  const visual = type.startsWith("video")
+    ? `<video src="${esc(url)}" autoplay loop muted playsinline></video>`
+    : `<img src="${esc(url)}" alt="${esc(label)}">`;
+  return `<div class="media-view">
+    ${visual}
+    <div class="d-flex gap-3 mt-2">
+      <label class="linkish">Cambiar<input type="file" accept="${accept}" data-upload="${kind}" data-id="${esc(exerciseId)}" hidden></label>
+      ${custom ? `<button type="button" class="linkish" data-action="clear-media" data-id="${esc(exerciseId)}" data-kind="${kind}">Quitar</button>` : ""}
+    </div>
+  </div>`;
+}
+
+function isDoneToday(exerciseId) {
+  const today = entries.find((e) => e.id === `${exerciseId}|${todayISO()}`);
+  return today?.done === true;
+}
+
+function exercisePanel(item) {
+  const sorted = logsOf(item.id);
+  const last = [...sorted].reverse().find((entry) => entry.kg != null);
+  const lastReps = [...sorted].reverse().find((entry) => entry.reps != null);
+  const checked = isDoneToday(item.id);
+  const open = openId === item.id;
+  const pane = mediaPane[item.id] === "photo" ? "photo" : "gif";
+  const preKg = last ? displayNumber(last.kg) : "";
+  const preReps = lastReps ? String(lastReps.reps) : "";
+  return `<div class="accordion-item ${checked ? "is-done" : ""}">
+    <h2 class="accordion-header">
+      <button class="accordion-button ${open ? "" : "collapsed"}" type="button" data-bs-toggle="collapse" data-bs-target="#panel-${esc(item.id)}" aria-expanded="${open ? "true" : "false"}">
+        <span class="d-flex align-items-center gap-3 w-100 me-2">
+          <span class="flex-grow-1 text-start">
+            <span class="ex-name">${esc(item.name)}</span>
+            <span class="rx">${esc(rxText(item))}</span>
+          </span>
+          ${last ? `<span class="last-kg">${esc(fmtWeight(last.kg))}</span>` : ""}
+        </span>
+      </button>
+    </h2>
+    <div id="panel-${esc(item.id)}" class="accordion-collapse collapse ${open ? "show" : ""}" data-exercise="${esc(item.id)}">
+      <div class="accordion-body exercise-body pb-3">
+        <div class="media-pair" data-id="${esc(item.id)}">
+          <div class="media-tabs" role="tablist">
+            <button type="button" class="media-tab ${pane === "gif" ? "active" : ""}" role="tab" aria-selected="${pane === "gif" ? "true" : "false"}" data-action="media-tab" data-pane="gif">GIF</button>
+            <button type="button" class="media-tab ${pane === "photo" ? "active" : ""}" role="tab" aria-selected="${pane === "photo" ? "true" : "false"}" data-action="media-tab" data-pane="photo">Máquina</button>
+          </div>
+          <div class="row g-3">
+            <div class="col-12 col-md-6 media-pane ${pane === "gif" ? "active" : ""}" data-pane="gif">${mediaBlock(item.id, "gif", "GIF del movimiento", item.gif || "")}</div>
+            <div class="col-12 col-md-6 media-pane ${pane === "photo" ? "active" : ""}" data-pane="photo">${mediaBlock(item.id, "photo", "Foto de la máquina")}</div>
+          </div>
+        </div>
+        <div class="row g-3 align-items-end mt-1" data-log="${esc(item.id)}">
+          <div class="col-12 col-md-6">
+            <label class="form-label text-secondary small mb-1" for="kg-${esc(item.id)}">Peso</label>
+            <div class="input-group">
+              <input class="form-control" id="kg-${esc(item.id)}" data-field="kg" inputmode="decimal" autocomplete="off" value="${esc(preKg)}">
+              <select class="form-select unit-pick" data-field="unit" aria-label="Unidad, kilogramos o libras">
+                <option value="kg" ${weightUnit === "kg" ? "selected" : ""}>kg</option>
+                <option value="lb" ${weightUnit === "lb" ? "selected" : ""}>lb</option>
+              </select>
+              <button type="button" class="btn btn-primary" data-action="save-kg">Guardar</button>
+            </div>
+          </div>
+          <div class="col-12 col-md-6">
+            <label class="form-label text-secondary small mb-1" for="reps-${esc(item.id)}">Repeticiones</label>
+            <div class="input-group">
+              <input class="form-control" id="reps-${esc(item.id)}" data-field="reps" inputmode="numeric" autocomplete="off" value="${esc(preReps)}">
+              <button type="button" class="btn btn-primary" data-action="save-reps">Guardar</button>
+            </div>
+          </div>
+        </div>
+        ${historyTable(sorted)}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderNav() {
+  const tabs = [
+    ...activeRoutine().map((day) => ({ id: day.id, label: day.label })),
+    { id: "progreso", label: "Progreso" }
+  ];
+  document.getElementById("nav").innerHTML = tabs.map((tab) => `<li class="nav-item"><button type="button" class="nav-link ${current === tab.id ? "active" : ""}" data-tab="${tab.id}">${esc(tab.label)}</button></li>`).join("");
+}
+
+function renderDay(dayId) {
+  const day = activeRoutine().find((item) => item.id === dayId);
+  if (!day) return "";
+  const blocks = day.pairs
+    ? day.pairs.map((pair) => `<section class="biserie"><div class="biserie-label">Biserie</div><div class="accordion">${pair.map(exercisePanel).join("")}</div></section>`).join("")
+    : `<div class="accordion" id="acc-${day.id}">${day.items.map(exercisePanel).join("")}</div>`;
+  const note = person === "nayeli"
+    ? `<p class="chart-note">Cada día: caminata, trote, bici o elíptica · 8–12 mil pasos · baja a moderada.</p>`
+    : "";
+  return blocks + note;
+}
+
+function fmtDayTiny(iso) {
+  const date = parseISODate(iso);
+  return `${date.getDate()}/${date.getMonth() + 1}`;
+}
+
+function recentWeights(exerciseId) {
+  return logsOf(exerciseId).filter((entry) => entry.kg != null).slice(-12);
+}
+
+function pointCell(entry) {
+  if (!entry) return "<td></td>";
+  const num = esc(displayNumber(entry.kg));
+  return `<td><div class="w-cell" title="${num} ${weightUnit === "lb" ? "lb" : "kg"} · ${esc(fmtDayShort(entry.date))}"><span class="w-num">${num}</span><span class="w-dot"></span><span class="w-date">${esc(fmtDayTiny(entry.date))}</span></div></td>`;
+}
+
+function exerciseChart(item) {
+  const points = recentWeights(item.id);
+  if (!points.length) return `<p class="chart-note mb-0">Sin peso todavía.</p>`;
+  const values = points.map((entry) => weightUnit === "lb" ? entry.kg * LB_PER_KG : entry.kg);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || Math.max(Math.abs(max) * 0.25, 1);
+  const lo = min - span * 0.45;
+  const hi = max + span * 0.7;
+  const coords = values.map((value, index) => {
+    const x = points.length === 1 ? 50 : 6 + (index * 88) / (points.length - 1);
+    const y = 16 + (1 - (value - lo) / (hi - lo)) * 62;
+    return { x, y };
+  });
+  const line = coords.map((point, index) => `${index ? "L" : "M"}${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(" ");
+  const area = `${line} L${coords.at(-1).x.toFixed(1)} 100 L${coords[0].x.toFixed(1)} 100 Z`;
+  const marks = coords.map((point, index) => {
+    const edge = points.length === 1 ? "" : index === 0 ? " is-start" : index === points.length - 1 ? " is-end" : "";
+    return `<span class="spark-val${edge}" style="left:${point.x}%;top:${point.y}%">${esc(displayNumber(points[index].kg))}</span>
+      <span class="spark-dot" style="left:${point.x}%;top:${point.y}%"></span>
+      <span class="spark-day${edge}" style="left:${point.x}%">${esc(fmtDayTiny(points[index].date))}</span>`;
+  }).join("");
+  return `<div class="spark-scroll"><div class="spark-plot" role="img" aria-label="${esc(item.name)}, ${esc(fmtWeight(points.at(-1).kg))}">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+      <path d="${area}" fill="#e8f0fe" stroke="none"></path>
+      <path d="${line}" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>
+    </svg>
+    ${marks}
+  </div></div>`;
+}
+
+function progressPanel(item) {
+  const open = openId === item.id;
+  const last = recentWeights(item.id).at(-1);
+  return `<div class="accordion-item ${isDoneToday(item.id) ? "is-done" : ""}">
+    <h2 class="accordion-header">
+      <button class="accordion-button ${open ? "" : "collapsed"}" type="button" data-bs-toggle="collapse" data-bs-target="#prog-${esc(item.id)}" aria-expanded="${open ? "true" : "false"}">
+        <span class="d-flex align-items-center gap-3 w-100 me-2">
+          <span class="flex-grow-1 text-start">
+            <span class="ex-name">${esc(item.name)}</span>
+            <span class="rx">${esc(rxText(item))}</span>
+          </span>
+          ${last ? `<span class="last-kg">${esc(fmtWeight(last.kg))}</span>` : ""}
+        </span>
+      </button>
+    </h2>
+    <div id="prog-${esc(item.id)}" class="accordion-collapse collapse ${open ? "show" : ""}" data-exercise="${esc(item.id)}">
+      <div class="accordion-body pt-3 pb-2">${exerciseChart(item)}</div>
+    </div>
+  </div>`;
+}
+
+function renderProgress() {
+  const days = activeRoutine().map((day) => `<h2 class="day-chart-title">${esc(day.label)}</h2><div class="accordion">${dayItems(day).map(progressPanel).join("")}</div>`).join("");
+  return `<p class="chart-note">Últimos 12 días con peso.</p>${days}`;
+}
+
+function render({ scroll = "top" } = {}) {
+  const y = window.scrollY;
+  rendering = true;
+  renderNav();
+  document.getElementById("view").innerHTML = current === "progreso" ? renderProgress() : renderDay(current);
+  rendering = false;
+  window.scrollTo(0, scroll === "keep" ? y : 0);
+}
+
+function parseKg(raw) {
+  const n = Number(String(raw ?? "").trim().replace(",", "."));
+  if (!Number.isFinite(n) || n <= 0) return null;
+  const kg = weightUnit === "lb" ? n / LB_PER_KG : n;
+  if (kg <= 0 || kg > 1000) return null;
+  return round2(kg);
+}
+
+function parseReps(raw) {
+  const text = String(raw ?? "").trim();
+  if (!text) return null;
+  const n = Number(text);
+  if (!Number.isInteger(n) || n < 1 || n > 100) return null;
+  return n;
+}
+
+async function saveEntry(exerciseId, log, field) {
+  const date = todayISO();
+  const existing = entries.find((item) => item.id === `${exerciseId}|${date}`);
+  const rawKg = log.querySelector("[data-field=kg]").value;
+  const kg = field === "kg"
+    ? (existing?.kg != null && sameAsShown(existing.kg, rawKg) ? existing.kg : parseKg(rawKg))
+    : existing?.kg ?? null;
+  const reps = field === "reps" ? parseReps(log.querySelector("[data-field=reps]").value) : existing?.reps ?? null;
+  if (field === "kg" && kg == null) {
+    toast("Escribe el peso.");
+    return;
+  }
+  if (field === "reps" && reps == null) {
+    toast("Escribe las repeticiones.");
+    return;
+  }
+  await put("entries", {
+    id: `${exerciseId}|${date}`,
+    exerciseId,
+    date,
+    time: nowTime(),
+    kg,
+    reps,
+    done: field === "reps" ? true : existing?.done === true
+  });
+  await reloadEntries();
+  openId = exerciseId;
+  render({ scroll: "keep" });
+  toast(field === "reps" ? "Listo. Ejercicio hecho." : "Peso guardado.");
+}
+
+async function resetDay() {
+  const day = activeRoutine().find((item) => item.id === current);
+  const ids = day ? dayItems(day).map((item) => item.id) : allExercises().map((item) => item.id);
+  const label = day ? day.label : "hoy";
+  if (!confirm(`¿Quitar los hechos de ${label}? La tabla de pesos se queda.`)) return;
+  const date = todayISO();
+  for (const exerciseId of ids) {
+    const entry = entries.find((item) => item.id === `${exerciseId}|${date}`);
+    if (!entry || entry.done !== true) continue;
+    if (entry.kg == null && entry.reps == null) await del("entries", entry.id);
+    else {
+      entry.done = false;
+      await put("entries", entry);
+    }
+  }
+  await reloadEntries();
+  render({ scroll: "keep" });
+  toast("Hechos reiniciados.");
+}
+
+function setWeightUnit(next) {
+  if (next === weightUnit) return;
+  const drafts = [];
+  document.querySelectorAll("[data-field=kg]").forEach((input) => {
+    const exerciseId = input.id.startsWith("kg-") ? input.id.slice(3) : "";
+    const known = [...logsOf(exerciseId)].reverse().find((entry) => entry.kg != null);
+    const kg = known && sameAsShown(known.kg, input.value) ? known.kg : parseKg(input.value);
+    if (kg != null) drafts.push([input.id, kg]);
+  });
+  weightUnit = next;
+  writeUnit(next);
+  const open = document.querySelector(".accordion-collapse.show");
+  if (open?.dataset.exercise) openId = open.dataset.exercise;
+  render({ scroll: "keep" });
+  for (const [id, kg] of drafts) {
+    const input = document.getElementById(id);
+    if (input) input.value = displayNumber(kg);
+  }
+}
+
+async function onChange(event) {
+  const input = event.target;
+  if (input instanceof HTMLSelectElement && input.dataset.field === "unit") {
+    setWeightUnit(input.value === "lb" ? "lb" : "kg");
+    return;
+  }
+  if (!(input instanceof HTMLInputElement)) return;
+  if (input.dataset.upload) {
+    const file = input.files && input.files[0];
+    input.value = "";
+    if (!file) return;
+    const kind = input.dataset.upload === "photo" ? "photo" : "gif";
+    const limit = kind === "gif" ? 20 : 8;
+    if (file.size > limit * 1024 * 1024) {
+      toast(`Ese archivo pasa de ${limit} MB.`);
+      return;
+    }
+    const rec = (await getOne("media", input.dataset.id)) || { exerciseId: input.dataset.id };
+    rec[kind] = file;
+    await put("media", rec);
+    rememberMedia(rec);
+    openId = input.dataset.id;
+    mediaPane[input.dataset.id] = kind;
+    render({ scroll: "keep" });
+  }
+}
+
+let editingId = null;
+
+function openEntry(id) {
+  const entry = entries.find((item) => item.id === id);
+  if (!entry) return;
+  editingId = id;
+  openId = entry.exerciseId;
+  const exercise = exerciseById(entry.exerciseId);
+  document.getElementById("entryTitle").textContent = exercise ? exercise.name : "Registro";
+  document.getElementById("entryWhen").textContent = fmtDay(entry.date);
+  document.getElementById("entry-kg").value = entry.kg != null ? displayNumber(entry.kg) : "";
+  document.getElementById("entry-reps").value = entry.reps != null ? String(entry.reps) : "";
+  document.getElementById("entry-done").checked = entry.done === true;
+  document.getElementById("entry-unit").textContent = weightUnit === "lb" ? "lb" : "kg";
+  bootstrap.Modal.getOrCreateInstance(document.getElementById("entryModal")).show();
+}
+
+async function saveEditedEntry() {
+  const entry = entries.find((item) => item.id === editingId);
+  if (!entry) return;
+  const kgText = document.getElementById("entry-kg").value.trim();
+  const repsText = document.getElementById("entry-reps").value.trim();
+  let kg = null;
+  if (kgText) {
+    kg = entry.kg != null && sameAsShown(entry.kg, kgText) ? entry.kg : parseKg(kgText);
+    if (kg == null) {
+      toast("Escribe un peso válido.");
+      return;
+    }
+  }
+  let reps = null;
+  if (repsText) {
+    reps = parseReps(repsText);
+    if (reps == null) {
+      toast("Escribe repeticiones válidas.");
+      return;
+    }
+  }
+  if (kg == null && reps == null) {
+    toast("Deja el peso o las repeticiones, o elimina el registro.");
+    return;
+  }
+  await put("entries", { ...entry, kg, reps, done: document.getElementById("entry-done").checked });
+  await reloadEntries();
+  openId = entry.exerciseId;
+  bootstrap.Modal.getInstance(document.getElementById("entryModal"))?.hide();
+  render({ scroll: "keep" });
+  toast("Registro actualizado.");
+}
+
+async function deleteEditedEntry() {
+  const entry = entries.find((item) => item.id === editingId);
+  if (!entry) return;
+  if (!confirm("¿Eliminar este registro?")) return;
+  await del("entries", entry.id);
+  await reloadEntries();
+  openId = entry.exerciseId;
+  bootstrap.Modal.getInstance(document.getElementById("entryModal"))?.hide();
+  render({ scroll: "keep" });
+  toast("Registro eliminado.");
+}
+
+async function onClick(event) {
+  const target = event.target.closest("[data-action]");
+  if (!target) return;
+  const action = target.dataset.action;
+  if (action === "media-tab") {
+    const pair = target.closest(".media-pair");
+    const pane = target.dataset.pane === "photo" ? "photo" : "gif";
+    if (pair?.dataset.id) mediaPane[pair.dataset.id] = pane;
+    pair?.querySelectorAll(".media-tab").forEach((btn) => {
+      const on = btn.dataset.pane === pane;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    pair?.querySelectorAll(".media-pane").forEach((el) => {
+      el.classList.toggle("active", el.dataset.pane === pane);
+    });
+    return;
+  }
+  if (action === "save-kg" || action === "save-reps") {
+    const log = target.closest("[data-log]");
+    if (log) await saveEntry(log.dataset.log, log, action === "save-reps" ? "reps" : "kg");
+    return;
+  }
+  if (action === "edit-entry") {
+    openEntry(target.dataset.id);
+    return;
+  }
+  if (action === "delete-entry") {
+    if (!confirm("¿Borrar este registro?")) return;
+    const entry = entries.find((item) => item.id === target.dataset.id);
+    openId = entry ? entry.exerciseId : openId;
+    await del("entries", target.dataset.id);
+    await reloadEntries();
+    render({ scroll: "keep" });
+    return;
+  }
+  if (action === "clear-media") {
+    const kind = target.dataset.kind === "photo" ? "photo" : "gif";
+    if (!confirm(kind === "gif" ? "¿Quitar el GIF?" : "¿Quitar la foto?")) return;
+    const rec = await getOne("media", target.dataset.id);
+    if (!rec) return;
+    rec[kind] = null;
+    if (!rec.gif && !rec.photo) await del("media", rec.exerciseId);
+    else await put("media", rec);
+    rememberMedia(rec.gif || rec.photo ? rec : { exerciseId: rec.exerciseId });
+    openId = target.dataset.id;
+    mediaPane[target.dataset.id] = kind;
+    render({ scroll: "keep" });
+    return;
+  }
+  if (action === "filter") {
+    progressFilter = target.dataset.day;
+    render({ scroll: "keep" });
+    return;
+  }
+  if (action === "select") {
+    selectedId = target.dataset.id;
+    render({ scroll: "top" });
+    return;
+  }
+  if (action === "goto") {
+    current = target.dataset.tab;
+    openId = target.dataset.id;
+    sessionStorage.setItem("rutina-tab", current);
+    render({ scroll: "top" });
+    document.getElementById(`panel-${target.dataset.id}`)?.scrollIntoView({ block: "start" });
+  }
+}
+
+function onNav(event) {
+  const button = event.target.closest("[data-tab]");
+  if (!button) return;
+  current = button.dataset.tab;
+  sessionStorage.setItem("rutina-tab", current);
+  render({ scroll: "top" });
+}
+
+function blobToDataURL(blob) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+async function onExport() {
+  toast("Preparando respaldo…");
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  const media = [];
+  for (const rec of await getAll("media")) {
+    media.push({
+      exerciseId: rec.exerciseId,
+      gif: rec.gif ? await blobToDataURL(rec.gif) : null,
+      photo: rec.photo ? await blobToDataURL(rec.photo) : null
+    });
+  }
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), entries, media })], { type: "application/json" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `rutina-jorge-${todayISO()}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+  toast("Copia descargada.");
+}
+
+async function dataURLToBlob(url) {
+  const response = await fetch(url);
+  return response.blob();
+}
+
+async function onImport(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); }
+  catch (err) { toast("Ese archivo no es una copia válida."); return; }
+  if (!data || !Array.isArray(data.entries)) { toast("Ese archivo no trae el historial."); return; }
+  if (!confirm("Se junta esta copia con lo que ya hay. Si un día está repetido, se reemplaza.")) return;
+  for (const entry of data.entries) {
+    if (!entry || typeof entry.id !== "string" || typeof entry.exerciseId !== "string" || typeof entry.date !== "string") continue;
+    await put("entries", entry);
+  }
+  if (Array.isArray(data.media)) {
+    for (const item of data.media) {
+      if (!item || typeof item.exerciseId !== "string") continue;
+      const rec = (await getOne("media", item.exerciseId)) || { exerciseId: item.exerciseId };
+      if (item.gif) rec.gif = await dataURLToBlob(item.gif);
+      if (item.photo) rec.photo = await dataURLToBlob(item.photo);
+      await put("media", rec);
+      rememberMedia(rec);
+    }
+  }
+  await reloadEntries();
+  render({ scroll: "top" });
+  toast("Copia cargada.");
+}
+
+document.getElementById("view").addEventListener("show.bs.collapse", (event) => {
+  if (!rendering) openId = event.target.dataset.exercise || openId;
+});
+document.getElementById("view").addEventListener("hide.bs.collapse", (event) => {
+  if (!rendering && openId === event.target.dataset.exercise) openId = null;
+});
+
+async function clearDemo() {
+  const demo = entries.filter((entry) => entry.demo === true);
+  if (!demo.length) return;
+  for (const entry of demo) await del("entries", entry.id);
+  await reloadEntries();
+  try { localStorage.removeItem("rutina-demo"); } catch { /* ya no hay datos de prueba */ }
+}
+
+async function main() {
+  const view = document.getElementById("view");
+  try {
+    db = await openDB();
+    await reloadEntries();
+    await clearDemo();
+    await loadMediaUrls();
+  } catch (err) {
+    view.innerHTML = `<p class="text-secondary py-4">No pude guardar datos en este navegador. Ábrela con Edge o Chrome, fuera del modo privado.</p>`;
+    return;
+  }
+  document.getElementById("nav").addEventListener("click", onNav);
+  view.addEventListener("change", onChange);
+  view.addEventListener("click", onClick);
+  document.getElementById("btn-reset").addEventListener("click", resetDay);
+  document.getElementById("btn-export").addEventListener("click", onExport);
+  document.getElementById("entry-save").addEventListener("click", saveEditedEntry);
+  document.getElementById("entry-delete").addEventListener("click", deleteEditedEntry);
+  document.getElementById("file-import").addEventListener("change", onImport);
+  const picker = document.getElementById("person-pick");
+  picker.value = person;
+  document.title = picker.selectedOptions[0].textContent;
+  picker.addEventListener("change", () => {
+    person = picker.value === "nayeli" ? "nayeli" : "jorge";
+    try { localStorage.setItem("rutina-person", person); } catch { /* se recuerda la persona en este navegador */ }
+    document.title = picker.selectedOptions[0].textContent;
+    if (current !== "progreso" && !activeRoutine().some((day) => day.id === current)) current = "d1";
+    openId = null;
+    render({ scroll: "top" });
+  });
+  const saved = sessionStorage.getItem("rutina-tab");
+  const allowed = new Set([...activeRoutine().map((day) => day.id), "progreso"]);
+  if (allowed.has(saved)) current = saved;
+  render({ scroll: "top" });
+}
+
+main();
+</script>
+</body>
+</html>
