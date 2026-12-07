@@ -290,40 +290,58 @@ const ROUTINE = [
   {
     id: "d1",
     label: "Día 1",
-    items: [
-      { id: "d1-jalon-abierto", name: "Jalón abierto con polea", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-jalon-abierto.gif" },
-      { id: "d1-press-pecho", name: "Press de pecho en máquina negra", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d1-press-pecho.gif" },
-      { id: "d1-prensa", name: "Prensa sentado", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-prensa.gif" },
-      { id: "d1-remo", name: "Remo cerrado en máquina", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d1-remo.gif" },
-      { id: "d1-elev-manc", name: "Elevación lateral con mancuerna", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/d1-elev-manc.gif" },
-      { id: "d1-curl-maq", name: "Curl de bíceps sentado en máquina", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d1-curl-maq.gif" },
-      { id: "d1-copa", name: "Copa a dos manos", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-copa.gif" }
+    groups: [
+      { label: "Biserie", items: [
+        { id: "d1-jalon-abierto", name: "Jalón abierto con polea", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-jalon-abierto.gif" },
+        { id: "d1-press-pecho", name: "Press de pecho en máquina negra", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d1-press-pecho.gif" }
+      ]},
+      { label: "Biserie", items: [
+        { id: "d1-prensa", name: "Prensa sentado", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-prensa.gif" },
+        { id: "d1-remo", name: "Remo cerrado en máquina", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d1-remo.gif" }
+      ]},
+      { label: "Triserie", items: [
+        { id: "d1-elev-manc", name: "Elevación lateral con mancuerna", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/d1-elev-manc.gif" },
+        { id: "d1-curl-maq", name: "Curl de bíceps sentado en máquina", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d1-curl-maq.gif" },
+        { id: "d1-copa", name: "Copa a dos manos", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d1-copa.gif" }
+      ]}
     ]
   },
   {
     id: "d2",
     label: "Día 2",
-    items: [
-      { id: "d2-cristo", name: "Cristo en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-cristo.gif" },
-      { id: "d2-sentadilla", name: "Sentadilla perfecta", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d2-sentadilla.gif" },
-      { id: "d2-jalon-neutro", name: "Jalón neutro en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-jalon-neutro.gif" },
-      { id: "d2-remo", name: "Remo cerrado en máquina", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d2-remo.gif" },
-      { id: "d2-jalon-tri", name: "Jalón de triángulo para tríceps", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/d2-jalon-tri.gif" },
-      { id: "d2-predicador", name: "Predicador en máquina", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d2-predicador.gif" },
-      { id: "d2-elev-roja", name: "Elevación lateral en máquina roja", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-elev-roja.gif" }
+    groups: [
+      { label: "Biserie", items: [
+        { id: "d2-cristo", name: "Cristo en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-cristo.gif" },
+        { id: "d2-sentadilla", name: "Sentadilla perfecta", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d2-sentadilla.gif" }
+      ]},
+      { label: "Biserie", items: [
+        { id: "d2-jalon-neutro", name: "Jalón neutro en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-jalon-neutro.gif" },
+        { id: "d2-press-asistido", name: "Press de pecho asistido", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d2-press-asistido.gif" }
+      ]},
+      { label: "Triserie", items: [
+        { id: "d2-jalon-tri", name: "Jalón de triángulo para tríceps", sets: 3, reps: "12–16", rir: 2, gif: "media/gifs/d2-jalon-tri.gif" },
+        { id: "d2-predicador", name: "Predicador en máquina", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d2-predicador.gif" },
+        { id: "d2-elev-roja", name: "Elevación lateral en máquina roja", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d2-elev-roja.gif" }
+      ]}
     ]
   },
   {
     id: "d3",
     label: "Día 3",
-    items: [
-      { id: "d3-sentadilla-inc", name: "Sentadilla inclinada", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-sentadilla-inc.gif" },
-      { id: "d3-remo-polea", name: "Remo cerrado con polea", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d3-remo-polea.gif" },
-      { id: "d3-press-inc", name: "Press de pecho inclinado en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-press-inc.gif" },
-      { id: "d3-legcurl", name: "Leg curl a una pierna", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d3-legcurl.gif" },
-      { id: "d3-curl-manc", name: "Curl de bíceps con mancuerna", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d3-curl-manc.gif" },
-      { id: "d3-militar", name: "Press militar en máquina", sets: 3, reps: "6–10", rir: 2, gif: "media/gifs/d3-militar.gif" },
-      { id: "d3-jalon-barra", name: "Jalón de barra para tríceps", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-jalon-barra.gif" }
+    groups: [
+      { label: "Biserie", items: [
+        { id: "d3-sentadilla-inc", name: "Sentadilla inclinada", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-sentadilla-inc.gif" },
+        { id: "d3-remo-polea", name: "Remo cerrado con polea", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d3-remo-polea.gif" }
+      ]},
+      { label: "Biserie", items: [
+        { id: "d3-press-inc", name: "Press de pecho inclinado en máquina", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-press-inc.gif" },
+        { id: "d3-legcurl", name: "Leg curl a una pierna", sets: 2, reps: "6–10", rir: 0, gif: "media/gifs/d3-legcurl.gif" }
+      ]},
+      { label: "Triserie", items: [
+        { id: "d3-curl-manc", name: "Curl de bíceps con mancuerna", sets: 3, reps: "8–12", rir: 2, gif: "media/gifs/d3-curl-manc.gif" },
+        { id: "d3-militar", name: "Press militar en máquina", sets: 3, reps: "6–10", rir: 2, gif: "media/gifs/d3-militar.gif" },
+        { id: "d3-jalon-barra", name: "Jalón de barra para tríceps", sets: 3, reps: "10–14", rir: 2, gif: "media/gifs/d3-jalon-barra.gif" }
+      ]}
     ]
   }
 ];
@@ -485,8 +503,14 @@ function activeRoutine() {
   return person === "nayeli" ? NAYELI : ROUTINE;
 }
 
+function dayGroups(day) {
+  if (day.groups) return day.groups;
+  if (day.pairs) return day.pairs.map((items) => ({ label: "Biserie", items }));
+  return [{ label: "", items: day.items }];
+}
+
 function dayItems(day) {
-  return day.pairs ? day.pairs.flat() : day.items;
+  return dayGroups(day).flatMap((group) => group.items);
 }
 
 function allExercises() {
@@ -731,9 +755,10 @@ function renderNav() {
 function renderDay(dayId) {
   const day = activeRoutine().find((item) => item.id === dayId);
   if (!day) return "";
-  const blocks = day.pairs
-    ? day.pairs.map((pair) => `<section class="biserie"><div class="biserie-label">Biserie</div><div class="accordion">${pair.map(exercisePanel).join("")}</div></section>`).join("")
-    : `<div class="accordion" id="acc-${day.id}">${day.items.map(exercisePanel).join("")}</div>`;
+  const blocks = dayGroups(day).map((group) => {
+    const label = group.label ? `<div class="biserie-label">${esc(group.label)}</div>` : "";
+    return `<section class="biserie">${label}<div class="accordion">${group.items.map(exercisePanel).join("")}</div></section>`;
+  }).join("");
   const note = person === "nayeli"
     ? `<p class="chart-note">Cada día: caminata, trote, bici o elíptica · 8–12 mil pasos · baja a moderada.</p>`
     : "";
