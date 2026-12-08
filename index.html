@@ -90,6 +90,12 @@
   .check-dot { background: #e6f4ea; color: #137333; }
   .day-short, .h-short, .hecho-short { display: none; }
   .head-reset, .head-copy { padding-left: 0; padding-right: 0; }
+  .head-config {
+    color: #5f6368;
+    line-height: 0;
+    padding: 4px;
+  }
+  .head-config:hover { color: #202124; }
   @media (max-width: 576px) {
     .day-long, .h-long, .hecho-long { display: none; }
     .day-short { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
@@ -111,6 +117,7 @@
     }
     .head-reset { background: #1a73e8; color: #fff !important; }
     .head-copy { border: 1px solid #dadce0; color: #202124 !important; }
+    .head-config { border: 1px solid #dadce0; border-radius: 8px; padding: 7px 10px; color: #202124; }
   }
   .media-slot, .media-view img, .media-view video {
     width: 100%;
@@ -224,6 +231,12 @@
     <div class="d-flex align-items-center gap-2 head-actions">
       <button type="button" class="btn btn-link text-decoration-none head-reset" id="btn-reset">Reiniciar día</button>
       <button type="button" class="btn btn-link text-decoration-none head-copy" data-bs-toggle="modal" data-bs-target="#backupModal">Copia</button>
+      <button type="button" class="btn btn-link text-decoration-none head-config" data-bs-toggle="modal" data-bs-target="#configModal" aria-label="Configuración">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path>
+        </svg>
+      </button>
     </div>
   </div>
 </header>
@@ -235,6 +248,27 @@
 <main class="container py-2" id="view"></main>
 <p class="container text-secondary small pb-4">Demostraciones en GIF: ExerciseDB de AscendAPI.</p>
 
+<div class="modal fade" id="configModal" tabindex="-1" aria-labelledby="configTitle" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h6" id="configTitle">Configuración</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-secondary small mb-3">Solo en este teléfono. No cambia el de la otra persona.</p>
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="radio" name="fold" id="fold-one" value="one">
+          <label class="form-check-label" for="fold-one">Se abre uno y se cierran los demás</label>
+        </div>
+        <div class="form-check mb-0">
+          <input class="form-check-input" type="radio" name="fold" id="fold-many" value="many">
+          <label class="form-check-label" for="fold-many">Se quedan abiertos al tocarlos</label>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 <div class="modal fade" id="backupModal" tabindex="-1" aria-labelledby="backupTitle" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -427,7 +461,8 @@ let mediaUrls = {};
 let person = readPerson();
 let current = "d1";
 let openId = null;
-let weightUnit = readUnit();
+let openIds = new Set();
+let units = {};
 const mediaPane = {};
 let progressFilter = "all";
 let selectedId = null;
@@ -463,30 +498,80 @@ function fmtKg(n) {
 
 const LB_PER_KG = 2.2046226218;
 
-function readUnit() {
+function foldMode() {
+  try { return localStorage.getItem(`rutina-fold-${person}`) === "many" ? "many" : "one"; }
+  catch { return "one"; }
+}
+
+function writeFold(mode) {
+  try { localStorage.setItem(`rutina-fold-${person}`, mode === "many" ? "many" : "one"); } catch { /* se queda en este teléfono */ }
+}
+
+function isOpen(id) {
+  return openIds.has(id);
+}
+
+function rememberOpen(id) {
+  if (!id) return;
+  openId = id;
+  if (foldMode() === "one") openIds = new Set([id]);
+  else openIds.add(id);
+}
+
+function clearOpen() {
+  openId = null;
+  openIds = new Set();
+}
+
+function closeOtherExercises(keep) {
+  document.querySelectorAll("#view .accordion-collapse.show").forEach((el) => {
+    if (el.dataset.exercise && el.dataset.exercise !== keep) {
+      bootstrap.Collapse.getOrCreateInstance(el, { toggle: false }).hide();
+    }
+  });
+}
+
+function unitOf(exerciseId) {
+  return units[exerciseId] === "lb" ? "lb" : "kg";
+}
+
+function writeUnit(exerciseId, unit) {
+  units[exerciseId] = unit === "lb" ? "lb" : "kg";
+  try { localStorage.setItem("rutina-units", JSON.stringify(units)); } catch { /* el navegador puede bloquear el almacenamiento */ }
+}
+
+function ensureUnits() {
   try {
-    return localStorage.getItem("rutina-unit") === "lb" ? "lb" : "kg";
-  } catch {
-    return "kg";
-  }
+    const raw = localStorage.getItem("rutina-units");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        units = parsed;
+        return;
+      }
+    }
+    if (localStorage.getItem("rutina-unit") === "lb") {
+      for (const day of ROUTINE.concat(NAYELI)) {
+        for (const item of dayItems(day)) units[item.id] = "lb";
+      }
+      localStorage.setItem("rutina-units", JSON.stringify(units));
+    }
+  } catch { /* se queda en kilos */ }
 }
 
-function writeUnit(unit) {
-  try { localStorage.setItem("rutina-unit", unit); } catch { /* el navegador puede bloquear el almacenamiento */ }
-}
-
-function displayNumber(kg) {
-  const n = weightUnit === "lb" ? Math.round(Number(kg) * LB_PER_KG * 10) / 10 : Math.round(Number(kg) * 100) / 100;
-  const text = Number.isInteger(n) ? String(n) : (weightUnit === "lb" ? n.toFixed(1) : n.toFixed(2).replace(/0$/, ""));
+function displayNumber(kg, exerciseId) {
+  const lb = unitOf(exerciseId) === "lb";
+  const n = lb ? Math.round(Number(kg) * LB_PER_KG * 10) / 10 : Math.round(Number(kg) * 100) / 100;
+  const text = Number.isInteger(n) ? String(n) : (lb ? n.toFixed(1) : n.toFixed(2).replace(/0$/, ""));
   return text.replace(".", ",");
 }
 
-function fmtWeight(kg) {
-  return `${displayNumber(kg)} ${weightUnit === "lb" ? "lb" : "kg"}`;
+function fmtWeight(kg, exerciseId) {
+  return `${displayNumber(kg, exerciseId)} ${unitOf(exerciseId) === "lb" ? "lb" : "kg"}`;
 }
 
-function sameAsShown(kg, raw) {
-  const shown = displayNumber(kg).trim();
+function sameAsShown(kg, raw, exerciseId) {
+  const shown = displayNumber(kg, exerciseId).trim();
   const typed = String(raw ?? "").trim().replace(".", ",");
   return shown === typed;
 }
@@ -637,7 +722,7 @@ function historyTable(sorted) {
       <span class="day-long">${esc(fmtDay(entry.date))}</span>
       <span class="day-short" aria-label="${esc(fmtDay(entry.date))}"><span class="day-letter">${weekdayLetter(entry.date)}</span>${esc(fmtDayShort(entry.date))}</span>
     </td>
-    <td>${entry.kg != null ? esc(fmtWeight(entry.kg)) : "—"}</td>
+    <td>${entry.kg != null ? esc(fmtWeight(entry.kg, entry.exerciseId)) : "—"}</td>
     <td>${entry.reps != null ? esc(entry.reps) : "—"}</td>
     <td>${entry.done ? `<span class="hecho-long"><span class="badge badge-hecho">Hecho</span></span><span class="hecho-short check-dot" aria-label="Hecho">✓</span>` : `<span class="hecho-long">—</span><span class="hecho-short">—</span>`}</td>
     <td><button type="button" class="linkish edit-link" data-action="edit-entry" data-id="${esc(entry.id)}"><span class="h-long">Editar</span><span class="h-short">✎</span></button></td>
@@ -690,9 +775,9 @@ function exercisePanel(item) {
   const last = [...sorted].reverse().find((entry) => entry.kg != null);
   const lastReps = [...sorted].reverse().find((entry) => entry.reps != null);
   const checked = isDoneToday(item.id);
-  const open = openId === item.id;
+  const open = isOpen(item.id);
   const pane = mediaPane[item.id] === "photo" ? "photo" : "gif";
-  const preKg = last ? displayNumber(last.kg) : "";
+  const preKg = last ? displayNumber(last.kg, item.id) : "";
   const preReps = lastReps ? String(lastReps.reps) : "";
   return `<div class="accordion-item ${checked ? "is-done" : ""}">
     <h2 class="accordion-header">
@@ -702,7 +787,7 @@ function exercisePanel(item) {
             <span class="ex-name">${esc(item.name)}</span>
             <span class="rx">${esc(rxText(item))}</span>
           </span>
-          ${last ? `<span class="last-kg">${esc(fmtWeight(last.kg))}</span>` : ""}
+          ${last ? `<span class="last-kg">${esc(fmtWeight(last.kg, item.id))}</span>` : ""}
         </span>
       </button>
     </h2>
@@ -724,8 +809,8 @@ function exercisePanel(item) {
             <div class="input-group">
               <input class="form-control" id="kg-${esc(item.id)}" data-field="kg" inputmode="decimal" autocomplete="off" value="${esc(preKg)}">
               <select class="form-select unit-pick" data-field="unit" aria-label="Unidad, kilogramos o libras">
-                <option value="kg" ${weightUnit === "kg" ? "selected" : ""}>kg</option>
-                <option value="lb" ${weightUnit === "lb" ? "selected" : ""}>lb</option>
+                <option value="kg" ${unitOf(item.id) === "kg" ? "selected" : ""}>kg</option>
+                <option value="lb" ${unitOf(item.id) === "lb" ? "selected" : ""}>lb</option>
               </select>
               <button type="button" class="btn btn-primary" data-action="save-kg">Guardar</button>
             </div>
@@ -776,14 +861,14 @@ function recentWeights(exerciseId) {
 
 function pointCell(entry) {
   if (!entry) return "<td></td>";
-  const num = esc(displayNumber(entry.kg));
-  return `<td><div class="w-cell" title="${num} ${weightUnit === "lb" ? "lb" : "kg"} · ${esc(fmtDayShort(entry.date))}"><span class="w-num">${num}</span><span class="w-dot"></span><span class="w-date">${esc(fmtDayTiny(entry.date))}</span></div></td>`;
+  const num = esc(displayNumber(entry.kg, entry.exerciseId));
+  return `<td><div class="w-cell" title="${num} ${unitOf(entry.exerciseId) === "lb" ? "lb" : "kg"} · ${esc(fmtDayShort(entry.date))}"><span class="w-num">${num}</span><span class="w-dot"></span><span class="w-date">${esc(fmtDayTiny(entry.date))}</span></div></td>`;
 }
 
 function exerciseChart(item) {
   const points = recentWeights(item.id);
   if (!points.length) return `<p class="chart-note mb-0">Sin peso todavía.</p>`;
-  const values = points.map((entry) => weightUnit === "lb" ? entry.kg * LB_PER_KG : entry.kg);
+  const values = points.map((entry) => unitOf(item.id) === "lb" ? entry.kg * LB_PER_KG : entry.kg);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || Math.max(Math.abs(max) * 0.25, 1);
@@ -798,11 +883,11 @@ function exerciseChart(item) {
   const area = `${line} L${coords.at(-1).x.toFixed(1)} 100 L${coords[0].x.toFixed(1)} 100 Z`;
   const marks = coords.map((point, index) => {
     const edge = points.length === 1 ? "" : index === 0 ? " is-start" : index === points.length - 1 ? " is-end" : "";
-    return `<span class="spark-val${edge}" style="left:${point.x}%;top:${point.y}%">${esc(displayNumber(points[index].kg))}</span>
+    return `<span class="spark-val${edge}" style="left:${point.x}%;top:${point.y}%">${esc(displayNumber(points[index].kg, item.id))}</span>
       <span class="spark-dot" style="left:${point.x}%;top:${point.y}%"></span>
       <span class="spark-day${edge}" style="left:${point.x}%">${esc(fmtDayTiny(points[index].date))}</span>`;
   }).join("");
-  return `<div class="spark-scroll"><div class="spark-plot" role="img" aria-label="${esc(item.name)}, ${esc(fmtWeight(points.at(-1).kg))}">
+  return `<div class="spark-scroll"><div class="spark-plot" role="img" aria-label="${esc(item.name)}, ${esc(fmtWeight(points.at(-1).kg, item.id))}">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
       <path d="${area}" fill="#e8f0fe" stroke="none"></path>
       <path d="${line}" fill="none" stroke="#1a73e8" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>
@@ -812,7 +897,7 @@ function exerciseChart(item) {
 }
 
 function progressPanel(item) {
-  const open = openId === item.id;
+  const open = isOpen(item.id);
   const last = recentWeights(item.id).at(-1);
   return `<div class="accordion-item ${isDoneToday(item.id) ? "is-done" : ""}">
     <h2 class="accordion-header">
@@ -822,7 +907,7 @@ function progressPanel(item) {
             <span class="ex-name">${esc(item.name)}</span>
             <span class="rx">${esc(rxText(item))}</span>
           </span>
-          ${last ? `<span class="last-kg">${esc(fmtWeight(last.kg))}</span>` : ""}
+          ${last ? `<span class="last-kg">${esc(fmtWeight(last.kg, item.id))}</span>` : ""}
         </span>
       </button>
     </h2>
@@ -846,10 +931,10 @@ function render({ scroll = "top" } = {}) {
   window.scrollTo(0, scroll === "keep" ? y : 0);
 }
 
-function parseKg(raw) {
+function parseKg(raw, exerciseId) {
   const n = Number(String(raw ?? "").trim().replace(",", "."));
   if (!Number.isFinite(n) || n <= 0) return null;
-  const kg = weightUnit === "lb" ? n / LB_PER_KG : n;
+  const kg = unitOf(exerciseId) === "lb" ? n / LB_PER_KG : n;
   if (kg <= 0 || kg > 1000) return null;
   return round2(kg);
 }
@@ -867,7 +952,7 @@ async function saveEntry(exerciseId, log, field) {
   const existing = entries.find((item) => item.id === `${exerciseId}|${date}`);
   const rawKg = log.querySelector("[data-field=kg]").value;
   const kg = field === "kg"
-    ? (existing?.kg != null && sameAsShown(existing.kg, rawKg) ? existing.kg : parseKg(rawKg))
+    ? (existing?.kg != null && sameAsShown(existing.kg, rawKg, exerciseId) ? existing.kg : parseKg(rawKg, exerciseId))
     : existing?.kg ?? null;
   const reps = field === "reps" ? parseReps(log.querySelector("[data-field=reps]").value) : existing?.reps ?? null;
   if (field === "kg" && kg == null) {
@@ -888,7 +973,7 @@ async function saveEntry(exerciseId, log, field) {
     done: field === "reps" ? true : existing?.done === true
   });
   await reloadEntries();
-  openId = exerciseId;
+  rememberOpen(exerciseId);
   render({ scroll: "keep" });
   toast(field === "reps" ? "Listo. Ejercicio hecho." : "Peso guardado.");
 }
@@ -913,30 +998,27 @@ async function resetDay() {
   toast("Hechos reiniciados.");
 }
 
-function setWeightUnit(next) {
-  if (next === weightUnit) return;
-  const drafts = [];
-  document.querySelectorAll("[data-field=kg]").forEach((input) => {
-    const exerciseId = input.id.startsWith("kg-") ? input.id.slice(3) : "";
-    const known = [...logsOf(exerciseId)].reverse().find((entry) => entry.kg != null);
-    const kg = known && sameAsShown(known.kg, input.value) ? known.kg : parseKg(input.value);
-    if (kg != null) drafts.push([input.id, kg]);
-  });
-  weightUnit = next;
-  writeUnit(next);
-  const open = document.querySelector(".accordion-collapse.show");
-  if (open?.dataset.exercise) openId = open.dataset.exercise;
-  render({ scroll: "keep" });
-  for (const [id, kg] of drafts) {
-    const input = document.getElementById(id);
-    if (input) input.value = displayNumber(kg);
+function setWeightUnit(exerciseId, next) {
+  const unit = next === "lb" ? "lb" : "kg";
+  if (unitOf(exerciseId) === unit) return;
+  const input = document.getElementById(`kg-${exerciseId}`);
+  const known = [...logsOf(exerciseId)].reverse().find((entry) => entry.kg != null);
+  let draft = null;
+  if (input && String(input.value).trim()) {
+    draft = known && sameAsShown(known.kg, input.value, exerciseId) ? known.kg : parseKg(input.value, exerciseId);
   }
+  writeUnit(exerciseId, unit);
+  rememberOpen(exerciseId);
+  render({ scroll: "keep" });
+  const again = document.getElementById(`kg-${exerciseId}`);
+  if (again && draft != null) again.value = displayNumber(draft, exerciseId);
 }
 
 async function onChange(event) {
   const input = event.target;
   if (input instanceof HTMLSelectElement && input.dataset.field === "unit") {
-    setWeightUnit(input.value === "lb" ? "lb" : "kg");
+    const exerciseId = input.closest("[data-log]")?.dataset.log;
+    if (exerciseId) setWeightUnit(exerciseId, input.value === "lb" ? "lb" : "kg");
     return;
   }
   if (!(input instanceof HTMLInputElement)) return;
@@ -954,7 +1036,7 @@ async function onChange(event) {
     rec[kind] = file;
     await put("media", rec);
     rememberMedia(rec);
-    openId = input.dataset.id;
+    rememberOpen(input.dataset.id);
     mediaPane[input.dataset.id] = kind;
     render({ scroll: "keep" });
   }
@@ -966,14 +1048,14 @@ function openEntry(id) {
   const entry = entries.find((item) => item.id === id);
   if (!entry) return;
   editingId = id;
-  openId = entry.exerciseId;
+  rememberOpen(entry.exerciseId);
   const exercise = exerciseById(entry.exerciseId);
   document.getElementById("entryTitle").textContent = exercise ? exercise.name : "Registro";
   document.getElementById("entryWhen").textContent = fmtDay(entry.date);
-  document.getElementById("entry-kg").value = entry.kg != null ? displayNumber(entry.kg) : "";
+  document.getElementById("entry-kg").value = entry.kg != null ? displayNumber(entry.kg, entry.exerciseId) : "";
   document.getElementById("entry-reps").value = entry.reps != null ? String(entry.reps) : "";
   document.getElementById("entry-done").checked = entry.done === true;
-  document.getElementById("entry-unit").textContent = weightUnit === "lb" ? "lb" : "kg";
+  document.getElementById("entry-unit").textContent = unitOf(entry.exerciseId) === "lb" ? "lb" : "kg";
   bootstrap.Modal.getOrCreateInstance(document.getElementById("entryModal")).show();
 }
 
@@ -984,7 +1066,7 @@ async function saveEditedEntry() {
   const repsText = document.getElementById("entry-reps").value.trim();
   let kg = null;
   if (kgText) {
-    kg = entry.kg != null && sameAsShown(entry.kg, kgText) ? entry.kg : parseKg(kgText);
+    kg = entry.kg != null && sameAsShown(entry.kg, kgText, entry.exerciseId) ? entry.kg : parseKg(kgText, entry.exerciseId);
     if (kg == null) {
       toast("Escribe un peso válido.");
       return;
@@ -1004,7 +1086,7 @@ async function saveEditedEntry() {
   }
   await put("entries", { ...entry, kg, reps, done: document.getElementById("entry-done").checked });
   await reloadEntries();
-  openId = entry.exerciseId;
+  rememberOpen(entry.exerciseId);
   bootstrap.Modal.getInstance(document.getElementById("entryModal"))?.hide();
   render({ scroll: "keep" });
   toast("Registro actualizado.");
@@ -1016,7 +1098,7 @@ async function deleteEditedEntry() {
   if (!confirm("¿Eliminar este registro?")) return;
   await del("entries", entry.id);
   await reloadEntries();
-  openId = entry.exerciseId;
+  rememberOpen(entry.exerciseId);
   bootstrap.Modal.getInstance(document.getElementById("entryModal"))?.hide();
   render({ scroll: "keep" });
   toast("Registro eliminado.");
@@ -1052,7 +1134,7 @@ async function onClick(event) {
   if (action === "delete-entry") {
     if (!confirm("¿Borrar este registro?")) return;
     const entry = entries.find((item) => item.id === target.dataset.id);
-    openId = entry ? entry.exerciseId : openId;
+    if (entry) rememberOpen(entry.exerciseId);
     await del("entries", target.dataset.id);
     await reloadEntries();
     render({ scroll: "keep" });
@@ -1067,7 +1149,7 @@ async function onClick(event) {
     if (!rec.gif && !rec.photo) await del("media", rec.exerciseId);
     else await put("media", rec);
     rememberMedia(rec.gif || rec.photo ? rec : { exerciseId: rec.exerciseId });
-    openId = target.dataset.id;
+    rememberOpen(target.dataset.id);
     mediaPane[target.dataset.id] = kind;
     render({ scroll: "keep" });
     return;
@@ -1084,7 +1166,7 @@ async function onClick(event) {
   }
   if (action === "goto") {
     current = target.dataset.tab;
-    openId = target.dataset.id;
+    rememberOpen(target.dataset.id);
     sessionStorage.setItem("rutina-tab", current);
     render({ scroll: "top" });
     document.getElementById(`panel-${target.dataset.id}`)?.scrollIntoView({ block: "start" });
@@ -1162,10 +1244,24 @@ async function onImport(event) {
 }
 
 document.getElementById("view").addEventListener("show.bs.collapse", (event) => {
-  if (!rendering) openId = event.target.dataset.exercise || openId;
+  if (rendering) return;
+  const id = event.target.dataset.exercise;
+  if (!id) return;
+  if (foldMode() === "one") {
+    openId = id;
+    openIds = new Set([id]);
+    closeOtherExercises(id);
+  } else {
+    openIds.add(id);
+    openId = id;
+  }
 });
 document.getElementById("view").addEventListener("hide.bs.collapse", (event) => {
-  if (!rendering && openId === event.target.dataset.exercise) openId = null;
+  if (rendering) return;
+  const id = event.target.dataset.exercise;
+  if (!id) return;
+  openIds.delete(id);
+  if (openId === id) openId = null;
 });
 
 async function clearDemo() {
@@ -1179,6 +1275,7 @@ async function clearDemo() {
 async function main() {
   const view = document.getElementById("view");
   try {
+    ensureUnits();
     db = await openDB();
     await reloadEntries();
     await clearDemo();
@@ -1195,6 +1292,21 @@ async function main() {
   document.getElementById("entry-save").addEventListener("click", saveEditedEntry);
   document.getElementById("entry-delete").addEventListener("click", deleteEditedEntry);
   document.getElementById("file-import").addEventListener("change", onImport);
+  const configModal = document.getElementById("configModal");
+  configModal.addEventListener("show.bs.modal", () => {
+    document.getElementById(foldMode() === "many" ? "fold-many" : "fold-one").checked = true;
+  });
+  configModal.addEventListener("change", (event) => {
+    if (event.target.name !== "fold") return;
+    const mode = event.target.value === "many" ? "many" : "one";
+    writeFold(mode);
+    if (mode === "one") {
+      const keep = openId && openIds.has(openId) ? openId : [...openIds].at(-1) || null;
+      openId = keep;
+      openIds = new Set(keep ? [keep] : []);
+      closeOtherExercises(keep);
+    }
+  });
   const picker = document.getElementById("person-pick");
   picker.value = person;
   document.title = picker.selectedOptions[0].textContent;
@@ -1203,7 +1315,7 @@ async function main() {
     try { localStorage.setItem("rutina-person", person); } catch { /* se recuerda la persona en este navegador */ }
     document.title = picker.selectedOptions[0].textContent;
     if (current !== "progreso" && !activeRoutine().some((day) => day.id === current)) current = "d1";
-    openId = null;
+    clearOpen();
     render({ scroll: "top" });
   });
   const saved = sessionStorage.getItem("rutina-tab");
